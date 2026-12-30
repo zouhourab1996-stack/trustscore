@@ -1,0 +1,35 @@
+name: SEO redirect stubs (one-off)
+on:
+  push:
+    paths: ['.github/workflows/seo-redirect-stubs.yml']
+permissions:
+  contents: write
+jobs:
+  stubs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create meta-refresh redirect stubs for GSC crawled-not-indexed URLs
+        run: |
+          stub() { mkdir -p "$1"; printf '<!doctype html><meta charset=utf-8><title>Redirecting</title><link rel=canonical href=%s><meta http-equiv=refresh content="0;url=%s"><a href=%s>This page has moved</a>\n' "$2" "$2" "$2" > "$1/index.html"; }
+          B=https://trustscore.bond
+          stub fiverr/fiverr-pro $B/reviews/fiverr-pro-review/
+          stub fiverr/voice-over $B/reviews/best-fiverr-voice-over-gigs/
+          stub fiverr/seo-services $B/reviews/best-fiverr-seo-gigs/
+          stub fiverr/wordpress-development $B/reviews/best-fiverr-wordpress-developers/
+          stub fiverr/video-editing $B/reviews/best-fiverr-video-editing-gigs/
+          stub marketplace/fiverr $B/reviews/fiverr-review/
+          stub marketplace/wealth-genome $B/marketplace/
+          stub marketplace/leanbiome $B/marketplace/
+          stub marketplace/nutraharmony $B/marketplace/
+          stub marketplace/living-well $B/marketplace/
+          stub marketplace/billionaire-brain-wave $B/marketplace/
+          stub marketplace/gluco6 $B/marketplace/
+          stub marketplace/kerassentials $B/marketplace/
+          stub marketplace/alpha-tonic $B/marketplace/
+          stub marketplace/sugar-defender $B/marketplace/sugardefender-marketplace/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fiverr marketplace
+          git diff --cached --quiet || git commit -m "SEO: meta-refresh redirect stubs for 15 GSC crawled-not-indexed URLs"
+          git push
