@@ -1,0 +1,23 @@
+# TrustScore (trustscore.bond)
+
+> Independent reviews, comparisons and cost guides for Fiverr gigs, software and
+> online services, plus a practical website-trust checklist. Pages explain how each
+> score or ranking was reached. Some outbound links are affiliate links and are
+> disclosed on the page and at https://trustscore.bond/disclosure/ ; prices and
+> offers change, so check the seller page before buying.
+
+## Key pages
+- [Homepage](https://trustscore.bond/): website trust checker and latest reviews
+- [Website trust checklist](https://trustscore.bond/tools/website-trust-checklist/): checks to run before buying from a site
+- [Fiverr fee calculator](https://trustscore.bond/tools/fiverr-fee-calculator/): buyer and seller fees explained
+- [Reviews](https://trustscore.bond/reviews/): Fiverr gig and software reviews
+- [Comparisons](https://trustscore.bond/compare/): head-to-head alternatives
+- [Cost guides](https://trustscore.bond/costs/): what projects and services cost
+- [Guides](https://trustscore.bond/guides/): how to hire and buy safely
+- [January no-spend challenge](https://trustscore.bond/guides/january-no-spend-challenge/): a 31-day spending reset
+
+## Method
+- [How we review](https://trustscore.bond/how-we-review/)
+- [Methodology](https://trustscore.bond/methodology/)
+- [Affiliate disclosure](https://trustscore.bond/disclosure/)
+- [Sitemap](https://trustscore.bond/sitemap.xml)
