@@ -1,0 +1,80 @@
+name: fix-fiverr-links
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/fix-fiverr-links.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace generic Fiverr landingPages with specific gig only
+        run: |
+          python3 - <<'PY'
+          import re, pathlib, urllib.parse, html, collections
+          REF='https://go.fiverr.com/visit/?bta=1177474&brand=fiverrmarketplace&landingPage=https%3A%2F%2Fwww.fiverr.com%2Ffrankietheboss%2Fdo-modern-minimalist-luxury-logo-design'
+          GENERIC={'search','categories','gigs','hire','users','pro','cp','business'}
+          KEEP={'partnerships','terms_of_service','privacy-policy','support','community','resources','news','press'}
+          CTA=('view','check','browse','hire','start','see','get ','compare','explore','visit','order','fiverr','gig','seller','designer','expert','service','→','›')
+          c=collections.Counter()
+          def deep(url):
+              return 'https://go.fiverr.com/visit/?bta=1177474&brand=fiverrmarketplace&landingPage='+urllib.parse.quote(url,safe='')
+          def repl(m):
+              attrs,inner=m.group(1),m.group(2)
+              hm=re.search(r'href=["\']([^"\']+)["\']',attrs)
+              if not hm: return m.group(0)
+              href=html.unescape(hm.group(1))
+              u=urllib.parse.urlparse(href)
+              if 'fiverr.com' not in u.netloc: return m.group(0)
+              if u.netloc.startswith('go.'):
+                  q=urllib.parse.parse_qs(u.query)
+                  land=(q.get('landingPage') or [''])[0]
+                  if not land:
+                      c['generic_no_landing']+=1; land='https://www.fiverr.com/'
+                  lu=urllib.parse.urlparse(land)
+              else:
+                  lu=u; land=href
+              seg=[s for s in lu.path.split('/') if s]
+              if seg and seg[0] in KEEP:
+                  c['kept_info']+=1; return m.group(0)
+              if seg==['frankietheboss','design-a-logo']:
+                  c['dead_gig_updated']+=1
+                  return '<a'+re.sub(r'href=["\'][^"\']+["\']','href="'+REF+'"',attrs)+'>'+inner+'</a>'
+              specific=len(seg)>=2 and seg[0] not in GENERIC
+              if specific:
+                  c['specific_kept']+=1
+                  if u.netloc.startswith('go.'):
+                      if 'bta=1177474' in href: return m.group(0)
+                      c['specific_bta_fixed']+=1
+                      return '<a'+re.sub(r'href=["\'][^"\']+["\']','href="'+deep(land)+'"',attrs)+'>'+inner+'</a>'
+                  c['direct_to_affiliate']+=1
+                  return '<a'+re.sub(r'href=["\'][^"\']+["\']','href="'+deep(land)+'"',attrs)+'>'+inner+'</a>'
+              c['generic_total']+=1
+              text=re.sub('<[^>]+>',' ',inner).lower()
+              if any(w in text for w in CTA):
+                  c['generic_cta_to_ref_gig']+=1
+                  newattrs=re.sub(r'href=["\'][^"\']+["\']','href="'+REF+'"',attrs)
+                  if 'rel=' not in newattrs: newattrs+=' rel="nofollow sponsored"'
+                  return '<a'+newattrs+'>View reference logo gig on Fiverr (Artisol)</a>'
+              c['generic_seller_unlinked']+=1
+              return inner
+          for p in pathlib.Path('.').rglob('*.html'):
+              s=p.read_text(errors='ignore'); orig=s
+              s=re.sub(r'<a\b([^>]*)>(.*?)</a>',repl,s,flags=re.I|re.S)
+              s=s.replace('the link opens the live Fiverr category','unverified sellers are not linked; the call-to-action opens a specific reference gig')
+              s=s.replace('link opens the live Fiverr category','unverified sellers are not linked; the call-to-action opens a specific reference gig')
+              if 'go.fiverr.com' in s and 'affiliate disclosure' not in s.lower() and '</body>' in s:
+                  s=s.replace('</body>','<p style="font-size:12px;color:#666">Affiliate disclosure: Fiverr links on this page may earn us a commission at no extra cost to you.</p></body>',1); c['disclosure_added']+=1
+              if s!=orig:
+                  p.write_text(s); c['files_changed']+=1
+          print(dict(c))
+          PY
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'fix: specific-gig Fiverr landingPages only, unlink generic seller links'
+          git push
